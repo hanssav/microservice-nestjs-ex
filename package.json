@@ -1,0 +1,9 @@
+{
+  "dependencies": {},
+  "devDependencies": {
+    "concurrently": "^10.0.3"
+  },
+  "scripts": {
+    "dev": "concurrently \"cd user-service && bun run start:dev\" \"cd product-service && bun run start:dev\" \"cd order-service && bun run start:dev\" \"cd api-gateway && bun run start:dev\""
+  }
+}
