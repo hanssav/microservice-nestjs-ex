@@ -5,6 +5,8 @@ services:
     build: ./api-gateway
     ports:
       - "3000:3000"
+    volumes:
+      - ./api-gateway/src:/app/src
     depends_on:
       - user-service
       - product-service
@@ -14,6 +16,10 @@ services:
 
   user-service:
     build: ./user-service
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./user-service/src:/app/src
     depends_on:
       postgres:
         condition: service_healthy
@@ -22,6 +28,10 @@ services:
 
   product-service:
     build: ./product-service
+    ports:
+      - "3002:3000"
+    volumes:
+      - ./product-service/src:/app/src
     depends_on:
       postgres:
         condition: service_healthy
@@ -32,6 +42,10 @@ services:
 
   order-service:
     build: ./order-service
+    ports:
+      - "3003:3000"
+    volumes:
+      - ./order-service/src:/app/src
     depends_on:
       postgres:
         condition: service_healthy
