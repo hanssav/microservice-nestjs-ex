@@ -3,7 +3,9 @@ Coba langkah ini urut:
 1. Force quit Docker:
 
 bash
-killall -9 Docker 2. Buka Docker lagi:
+killall -9 Docker
+
+# 2. Buka Docker lagi:
 
 bash
 open /Applications/Docker.app
@@ -14,6 +16,7 @@ Kalau masih crash, bersihkan Docker socket:
 bash
 rm -f ~/Library/Containers/com.docker.docker/Data/vms/0/docker.sock
 open /Applications/Docker.app
+
 Kalau masih crash, reset dari terminal:
 
 bash
@@ -30,6 +33,7 @@ rm -rf ~/Library/Group\ Containers/group.com.docker/pki
 # Buka lagi
 
 open /Applications/Docker.app
+
 Kalau semua gagal — uninstall & reinstall:
 
 bash

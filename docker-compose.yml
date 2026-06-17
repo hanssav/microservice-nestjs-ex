@@ -1,25 +1,36 @@
-version: "3.8"
-
 services:
   api-gateway:
-    build: ./api-gateway
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile.dev
     ports:
       - "3000:3000"
     volumes:
-      - ./api-gateway/src:/app/src
+      - ./api-gateway:/app
+      - /app/node_modules/
+      - /app/dist
+    command: sh -c "npx tsc -p tsconfig.build.json --watch --preserveWatchOutput & sleep 8 && bun --watch dist/main.js"
     depends_on:
-      - user-service
-      - product-service
-      - order-service
+      user-service:
+        condition: service_started
+      product-service:
+        condition: service_started
+      order-service:
+        condition: service_started
     networks:
       - toko-net
 
   user-service:
-    build: ./user-service
+    build:
+      context: ./user-service
+      dockerfile: Dockerfile.dev
     ports:
       - "3001:3000"
     volumes:
-      - ./user-service/src:/app/src
+      - ./user-service:/app
+      - /app/node_modules/
+      - /app/dist
+    command: sh -c "npx tsc -p tsconfig.build.json --watch --preserveWatchOutput & sleep 8 && bun --watch dist/main.js"
     depends_on:
       postgres:
         condition: service_healthy
@@ -27,11 +38,16 @@ services:
       - toko-net
 
   product-service:
-    build: ./product-service
+    build:
+      context: ./product-service
+      dockerfile: Dockerfile.dev
     ports:
       - "3002:3000"
     volumes:
-      - ./product-service/src:/app/src
+      - ./product-service:/app
+      - /app/node_modules/
+      - /app/dist
+    command: sh -c "npx tsc -p tsconfig.build.json --watch --preserveWatchOutput & sleep 8 && bun --watch dist/main.js"
     depends_on:
       postgres:
         condition: service_healthy
@@ -41,51 +57,18 @@ services:
       - toko-net
 
   order-service:
-    build: ./order-service
+    build:
+      context: ./order-service
+      dockerfile: Dockerfile.dev
     ports:
       - "3003:3000"
     volumes:
-      - ./order-service/src:/app/src
+      - ./order-service:/app
+      - /app/node_modules/
+      - /app/dist
+    command: sh -c "npx tsc -p tsconfig.build.json --watch --preserveWatchOutput & sleep 8 && bun --watch dist/main.js"
     depends_on:
       postgres:
         condition: service_healthy
     networks:
       - toko-net
-
-  postgres:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_DB: tokodb
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: pass
-    ports:
-      - "5432:5432"
-    volumes:
-      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user -d tokodb"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    networks:
-      - toko-net
-
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    networks:
-      - toko-net
-
-networks:
-  toko-net:
-    driver: bridge
-
-volumes:
-  pgdata:

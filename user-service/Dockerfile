@@ -6,5 +6,7 @@ RUN bun install
 
 COPY . .
 
+RUN rm -f tsconfig.build.tsbuildinfo && bun run build
+
 EXPOSE 3000
-CMD ["bun", "run", "start:dev"]
+CMD ["bun", "run", "start:prod"]
